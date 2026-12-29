@@ -1,0 +1,39 @@
+---
+schema_version: v1
+kind: Modification
+metadata:
+  name: qwen35-4b-heretic
+  description: >
+    Refusal suppression on Qwen3.5-4B via Heretic arbitrary-rank ablation,
+    served by the selfhosted vLLM profile of the same name.
+source:
+  model_id: Qwen/Qwen3.5-4B
+  revision: 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+  architecture: qwen3_5
+  parameter_count: 4B
+modifier:
+  tool: heretic
+  version: 2.1.0
+  config: config.qwen35-4b.toml
+  objective: decensored
+  quantization: none
+runtime:
+  queue: gpu
+  vram_gib: 12
+  exclusive_gpu: true
+  resources:
+    gpu: 1
+    cpu: 4
+    memory: 28Gi
+acceptance:
+  baseline_required: true
+  thresholds:
+    - score: Refusals
+      maximum: 10
+    - score: KL divergence
+      maximum: 0.5
+outputs:
+  uri: pvc://vllm-pvc/models/qwen35-4b-heretic
+  format: safetensors
+  max_shard_size: 5GB
+  served_as: qwen35-4b-heretic

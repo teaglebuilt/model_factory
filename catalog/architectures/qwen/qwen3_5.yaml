@@ -1,0 +1,33 @@
+---
+family: qwen3_5
+implementation: transformers
+hf_architecture: Qwen3_5ForConditionalGeneration
+attention: hybrid
+normalization: rmsnorm
+position_encoding: mrope
+modality: vision-language
+hybrid:
+  pattern: 3x gated-deltanet -> 1x gated-attention
+  full_attention_interval: 4
+  linear_attention_layers: 24
+  full_attention_layers: 8
+  ssm_state_dtype: float32
+text:
+  hidden_size: 2560
+  num_layers: 32
+  num_attention_heads: 16
+  num_key_value_heads: 4
+  head_dim: 256
+  intermediate_size: 9216
+  vocab_size: 248320
+  tie_word_embeddings: true
+  max_position_embeddings: 262144
+vision:
+  depth: 24
+  hidden_size: 1024
+  out_hidden_size: 2560
+  patch_size: 16
+weight_prefix: model.language_model.layers
+serving:
+  vllm_min_version: "0.17"
+  text_only_flag: --language-model-only

@@ -1,8 +1,17 @@
 version: '3'
 
+includes:
+  heretic:
+    taskfile: .taskfiles/heretic/Taskfile.yml
+    dir: .
+
 tasks:
   install:
-    cmds: ["uv sync --all-extras"]
+    cmds: ["uv sync --all-packages"]
+
+  install-training:
+    desc: Install workspace plus optional training extras (torch, etc.)
+    cmds: ["uv sync --all-packages --extra training"]
 
   test:
     cmds: ["uv run pytest"]
@@ -18,3 +27,8 @@ tasks:
 
   dagster:
     cmds: ["uv run dagster dev -m apps.orchestrator.definitions"]
+
+  validate-modification:
+    desc: Validate the Heretic modification spec and its settings file
+    cmds:
+      - uv run model-factory validate-modification catalog/modifiers/heretic/modification.qwen35-4b.yaml
